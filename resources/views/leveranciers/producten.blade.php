@@ -46,7 +46,7 @@
                             <tr>
                                 <th class="border p-3 text-left">Naam product</th>
                                 <th class="border p-3 text-left">Aantal in magazijn</th>
-                                <th class="border p-3 text-left">Verpakkingseenheid</th>
+                                <th class="border p-3 text-left">Verpakkingseenheid (kg)</th>
                                 <th class="border p-3 text-left">Laatste levering</th>
                                 <th class="border p-3 text-left">Nieuwe levering</th>
                             </tr>
@@ -68,7 +68,9 @@
                                     </td>
 
                                     <td class="border p-3">
-                                        {{ $product->LaatsteLevering ?? '-' }}
+                                        {{ $product->LaatsteLevering
+    ? \Carbon\Carbon::parse($product->LaatsteLevering)->format('d-m-Y')
+    : '-' }}
                                     </td>
 
                                     <td class="border p-3">
