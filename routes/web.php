@@ -89,6 +89,32 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
+    | Opdracht 3 - Wijzigen Leveranciers
+    |--------------------------------------------------------------------------
+    */
+
+    // Overzicht leveranciers met maximaal 4 per pagina
+    Route::get('/leveranciers/wijzigen',
+        [LeverancierController::class, 'wijzigenIndex'])
+        ->name('leveranciers.wijzigen.index');
+
+    // Leverancier details bekijken
+    Route::get('/leveranciers/{id}/details',
+        [LeverancierController::class, 'show'])
+        ->name('leveranciers.show');
+
+    // Formulier leverancier wijzigen
+    Route::get('/leveranciers/{id}/wijzigen',
+        [LeverancierController::class, 'edit'])
+        ->name('leveranciers.edit');
+
+    // Gewijzigde leverancier opslaan
+    Route::put('/leveranciers/{id}',
+        [LeverancierController::class, 'update'])
+        ->name('leveranciers.update');
+
+    /*
+    |--------------------------------------------------------------------------
     | User Story 1 - Geleverde producten
     |--------------------------------------------------------------------------
     */

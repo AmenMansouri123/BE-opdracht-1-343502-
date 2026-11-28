@@ -56,6 +56,178 @@ class LeverancierController extends Controller
 
     /*
     |--------------------------------------------------------------------------
+    | Opdracht 3 - Overzicht leveranciers wijzigen
+    |--------------------------------------------------------------------------
+    */
+
+    public function wijzigenIndex()
+    {
+        // Leveranciers ophalen met hun contactgegevens
+        $leveranciers = DB::table('leverancier as l')
+            ->leftJoin(
+                'contact as c',
+                'l.ContactId',
+                '=',
+                'c.Id'
+            )
+            ->select(
+                'l.Id',
+                'l.Naam',
+                'l.ContactPersoon',
+                'l.LeverancierNummer',
+                'l.Mobiel',
+                'c.Straat',
+                'c.Huisnummer',
+                'c.Postcode',
+                'c.Stad'
+            )
+            ->orderBy('l.Id')
+            ->paginate(4);
+
+        return view(
+            'leveranciers.wijzigen.index',
+            compact('leveranciers')
+        );
+        
+    }
+    /*
+|--------------------------------------------------------------------------
+| Opdracht 3 - Leverancier Details
+|--------------------------------------------------------------------------
+*/
+
+public function show($id)
+{
+    $leverancier = DB::table('leverancier as l')
+        ->leftJoin('contact as c', 'l.ContactId', '=', 'c.Id')
+        ->where('l.Id', $id)
+        ->select(
+            'l.Id',
+            'l.Naam',
+            'l.ContactPersoon',
+            'l.LeverancierNummer',
+            'l.Mobiel',
+            'c.Straat',
+            'c.Huisnummer',
+            'c.Postcode',
+            'c.Stad'
+        )
+        ->first();
+
+    if (!$leverancier) {
+        abort(404);
+    }
+
+    return view('leveranciers.wijzigen.show', compact('leverancier'));
+}
+
+/*
+|--------------------------------------------------------------------------
+| Opdracht 3 - Leverancier wijzigen formulier
+|--------------------------------------------------------------------------
+*/
+
+public function edit($id)
+{
+    $leverancier = DB::table('leverancier as l')
+        ->leftJoin('contact as c', 'l.ContactId', '=', 'c.Id')
+        ->where('l.Id', $id)
+        ->select(
+            'l.Id',
+            'l.Naam',
+            'l.ContactPersoon',
+            'l.LeverancierNummer',
+            'l.Mobiel',
+            'c.Straat',
+            'c.Huisnummer',
+            'c.Postcode',
+            'c.Stad'
+        )
+        ->first();
+
+    if (!$leverancier) {
+        abort(404);
+    }
+
+    return view('leveranciers.wijzigen.edit', compact('leverancier'));
+}
+
+/*
+|--------------------------------------------------------------------------
+| Opdracht 3 - Leveranciergegevens opslaan
+|--------------------------------------------------------------------------
+*/
+
+public function update(Request $request, $id)
+{
+
+
+
+    // Alleen een manager mag leveranciers wijzigen
+    /** @var \App\Models\User $user */
+$user = $request->user();
+
+abort_unless(
+    $user !== null && $user->rolename === 'manager',
+    403,
+    'Alleen een manager mag leveranciers wijzigen.'
+);
+
+    $gegevens = $request->validate([
+        'Naam' => ['required', 'string', 'max:100'],
+        'ContactPersoon' => ['required', 'string', 'max:100'],
+        'LeverancierNummer' => ['required', 'string', 'max:20'],
+        'Mobiel' => ['required', 'string', 'max:20'],
+        'Straat' => ['required', 'string', 'max:100'],
+        'Huisnummer' => ['required', 'integer', 'min:1'],
+        'Postcode' => ['required', 'string', 'max:10'],
+        'Stad' => ['required', 'string', 'max:100'],
+    ]);
+
+    $leverancier = DB::table('leverancier')
+        ->where('Id', $id)
+        ->first();
+
+    if (!$leverancier) {
+        abort(404);
+    }
+
+    try {
+         
+        DB::statement(
+            'CALL WijzigLeverancier(?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $id,
+                $gegevens['Naam'],
+                $gegevens['ContactPersoon'],
+                $gegevens['LeverancierNummer'],
+                $gegevens['Mobiel'],
+                $gegevens['Straat'],
+                $gegevens['Huisnummer'],
+                $gegevens['Postcode'],
+                $gegevens['Stad'],
+            ]
+        );
+
+        return view('leveranciers.wijzigen.resultaat', [
+    'leverancierId' => $id,
+    'succes' => true,
+    'melding' => 'De wijzigingen zijn doorgevoerd',
+]);
+
+    } catch (QueryException $e) {
+    report($e);
+
+    return view('leveranciers.wijzigen.resultaat', [
+        'leverancierId' => $id,
+        'succes' => false,
+        'melding' => 'Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens.',
+    ]);
+}
+}
+
+    /*
+    |--------------------------------------------------------------------------
     | User Story 1 - Geleverde producten
     |--------------------------------------------------------------------------
     */
@@ -156,7 +328,7 @@ class LeverancierController extends Controller
             'datum' => ['required', 'date'],
         ]);
 
-        // Controle of product bij deze leverancier hoort
+        // Controle of product bij leverancier hoort
         $product = DB::table('product as p')
             ->join(
                 'productperleverancier as ppl',
@@ -192,10 +364,14 @@ class LeverancierController extends Controller
                     ]
                 );
             } catch (QueryException $e) {
-                // Ook bij wijzigingen tussen controle en opslaan
-                // kan de procedure het product afwijzen.
-                if ($e->getCode() === '45000' &&
-                    str_contains($e->getMessage(), 'Product is niet actief')) {
+                // Product kan ondertussen inactief zijn geworden
+                if (
+                    $e->getCode() === '45000' &&
+                    str_contains(
+                        $e->getMessage(),
+                        'Product is niet actief'
+                    )
+                ) {
                     $product = DB::table('product')
                         ->where('Id', $productId)
                         ->first();
@@ -214,7 +390,6 @@ class LeverancierController extends Controller
                     ])
                     ->withInput();
             }
-
         } else {
 
             /*
@@ -275,7 +450,8 @@ class LeverancierController extends Controller
                     ->where('Id', $levering->Id)
                     ->update([
                         'DatumLevering' => $nu->toDateString(),
-                        'DatumEerstVolgendeLevering' => $gegevens['datum'],
+                        'DatumEerstVolgendeLevering' =>
+                            $gegevens['datum'],
                         'DatumGewijzigd' => $nu,
                     ]);
 
