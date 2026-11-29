@@ -158,21 +158,20 @@ public function edit($id)
 |--------------------------------------------------------------------------
 */
 
+
 public function update(Request $request, $id)
 {
-
-
-
     // Alleen een manager mag leveranciers wijzigen
-    /** @var \App\Models\User $user */
-$user = $request->user();
+    /** @var \App\Models\User|null $user */
+    $user = $request->user();
 
-abort_unless(
-    $user !== null && $user->rolename === 'manager',
-    403,
-    'Alleen een manager mag leveranciers wijzigen.'
-);
+    abort_unless(
+        $user !== null && $user->rolename === 'manager',
+        403,
+        'Alleen een manager mag leveranciers wijzigen.'
+    );
 
+    // Formuliergegevens controleren
     $gegevens = $request->validate([
         'Naam' => ['required', 'string', 'max:100'],
         'ContactPersoon' => ['required', 'string', 'max:100'],
@@ -193,37 +192,97 @@ abort_unless(
     }
 
     try {
-         
-        DB::statement(
-            'CALL WijzigLeverancier(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [
-                $id,
-                $gegevens['Naam'],
-                $gegevens['ContactPersoon'],
-                $gegevens['LeverancierNummer'],
-                $gegevens['Mobiel'],
-                $gegevens['Straat'],
-                $gegevens['Huisnummer'],
-                $gegevens['Postcode'],
-                $gegevens['Stad'],
-            ]
-        );
+        if (DB::connection()->getDriverName() === 'mysql') {
 
+            /*
+            |--------------------------------------------------------------------------
+            | MySQL - Stored Procedure
+            |--------------------------------------------------------------------------
+            */
+
+            DB::statement(
+                'CALL WijzigLeverancier(?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [
+                    $id,
+                    $gegevens['Naam'],
+                    $gegevens['ContactPersoon'],
+                    $gegevens['LeverancierNummer'],
+                    $gegevens['Mobiel'],
+                    $gegevens['Straat'],
+                    $gegevens['Huisnummer'],
+                    $gegevens['Postcode'],
+                    $gegevens['Stad'],
+                ]
+            );
+
+        } else {
+
+            /*
+            |--------------------------------------------------------------------------
+            | SQLite - Automatische tests
+            |--------------------------------------------------------------------------
+            */
+
+            DB::transaction(function () use ($id, $gegevens) {
+
+                $leverancier = DB::table('leverancier')
+                    ->where('Id', $id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$leverancier || !$leverancier->ContactId) {
+                    abort(404);
+                }
+
+                $contact = DB::table('contact')
+                    ->where('Id', $leverancier->ContactId)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$contact) {
+                    abort(404);
+                }
+
+                DB::table('leverancier')
+                    ->where('Id', $id)
+                    ->update([
+                        'Naam' => $gegevens['Naam'],
+                        'ContactPersoon' => $gegevens['ContactPersoon'],
+                        'LeverancierNummer' => $gegevens['LeverancierNummer'],
+                        'Mobiel' => $gegevens['Mobiel'],
+                        'DatumGewijzigd' => now(),
+                    ]);
+
+                DB::table('contact')
+                    ->where('Id', $leverancier->ContactId)
+                    ->update([
+                        'Straat' => $gegevens['Straat'],
+                        'Huisnummer' => $gegevens['Huisnummer'],
+                        'Postcode' => $gegevens['Postcode'],
+                        'Stad' => $gegevens['Stad'],
+                        'DatumGewijzigd' => now(),
+                    ]);
+            });
+        }
+
+        // Happy Scenario
         return view('leveranciers.wijzigen.resultaat', [
-    'leverancierId' => $id,
-    'succes' => true,
-    'melding' => 'De wijzigingen zijn doorgevoerd',
-]);
+            'leverancierId' => $id,
+            'succes' => true,
+            'melding' => 'De wijzigingen zijn doorgevoerd',
+        ]);
 
     } catch (QueryException $e) {
-    report($e);
 
-    return view('leveranciers.wijzigen.resultaat', [
-        'leverancierId' => $id,
-        'succes' => false,
-        'melding' => 'Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens.',
-    ]);
-}
+        report($e);
+
+        // Unhappy Scenario
+        return view('leveranciers.wijzigen.resultaat', [
+            'leverancierId' => $id,
+            'succes' => false,
+            'melding' => 'Door een technische storing is het niet mogelijk de wijziging door te voeren. Probeer het op een later moment nog eens.',
+        ]);
+    }
 }
 
     /*
