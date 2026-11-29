@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
@@ -103,7 +103,7 @@
     </table>
 
     <div class="pagination">
-        {{ $leveranciers->links() }}
+        <a href="{{ $leveranciers->previousPageUrl() ?? "#" }}">Vorige</a> | Pagina {{ $leveranciers->currentPage() }} van {{ $leveranciers->lastPage() }} | <a href="{{ $leveranciers->nextPageUrl() ?? "#" }}">Volgende</a>
     </div>
 
     <a class="back" href="{{ route('leveranciers.index') }}">
@@ -113,3 +113,4 @@
 
 </body>
 </html>
+
