@@ -192,6 +192,15 @@ public function update(Request $request, $id)
     }
 
     try {
+        // Alleen voor lokale demonstratie van Unhappy Scenario
+if (app()->environment('local') && (int) $id === 5) {
+    throw new \Illuminate\Database\QueryException(
+        DB::getDefaultConnection(),
+        'CALL WijzigLeverancier',
+        [],
+        new \PDOException('Test: databasefout')
+    );
+}
         if (DB::connection()->getDriverName() === 'mysql') {
 
             /*
