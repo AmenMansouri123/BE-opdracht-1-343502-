@@ -1,3 +1,4 @@
+
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
 
     <!-- Primary Navigation Menu -->
@@ -30,14 +31,24 @@
                         Overzicht Magazijn
                     </x-nav-link>
 
-                    <x-nav-link :href="url('/leveranciers')" :active="request()->is('leveranciers*')">
-    {{ __('Overzicht Leveranciers') }}
-</x-nav-link>
+                    <x-nav-link
+                        :href="route('leveranciers.index')"
+                        :active="request()->routeIs('leveranciers.*')"
+                    >
+                        Overzicht Leveranciers
+                    </x-nav-link>
+
+                    <!-- Opdracht 4: Overzicht Allergenen -->
+                    <x-nav-link
+                        :href="route('allergenen.index')"
+                        :active="request()->routeIs('allergenen.*')"
+                    >
+                        Overzicht Allergenen
+                    </x-nav-link>
 
                 </div>
 
             </div>
-
 
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
@@ -61,13 +72,11 @@
                                     xmlns="http://www.w3.org/2000/svg"
                                     viewBox="0 0 20 20"
                                 >
-
                                     <path
                                         fill-rule="evenodd"
                                         d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
                                         clip-rule="evenodd"
                                     />
-
                                 </svg>
 
                             </div>
@@ -76,17 +85,14 @@
 
                     </x-slot>
 
-
                     <x-slot name="content">
 
                         <x-dropdown-link :href="route('profile.edit')">
                             {{ __('Profile') }}
                         </x-dropdown-link>
 
-
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
-
                             @csrf
 
                             <x-dropdown-link
@@ -96,7 +102,6 @@
                             >
                                 {{ __('Log Out') }}
                             </x-dropdown-link>
-
                         </form>
 
                     </x-slot>
@@ -104,7 +109,6 @@
                 </x-dropdown>
 
             </div>
-
 
             <!-- Hamburger -->
             <div class="-me-2 flex items-center sm:hidden">
@@ -148,7 +152,6 @@
         </div>
     </div>
 
-
     <!-- Responsive Navigation Menu -->
     <div
         :class="{'block': open, 'hidden': ! open}"
@@ -171,8 +174,22 @@
                 Overzicht Magazijn
             </x-responsive-nav-link>
 
-        </div>
+            <x-responsive-nav-link
+                :href="route('leveranciers.index')"
+                :active="request()->routeIs('leveranciers.*')"
+            >
+                Overzicht Leveranciers
+            </x-responsive-nav-link>
 
+            <!-- Opdracht 4 -->
+            <x-responsive-nav-link
+                :href="route('allergenen.index')"
+                :active="request()->routeIs('allergenen.*')"
+            >
+                Overzicht Allergenen
+            </x-responsive-nav-link>
+
+        </div>
 
         <!-- Responsive Settings Options -->
         <div class="pt-4 pb-1 border-t border-gray-200">
@@ -189,17 +206,14 @@
 
             </div>
 
-
             <div class="mt-3 space-y-1">
 
                 <x-responsive-nav-link :href="route('profile.edit')">
                     {{ __('Profile') }}
                 </x-responsive-nav-link>
 
-
                 <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}">
-
                     @csrf
 
                     <x-responsive-nav-link
@@ -209,7 +223,6 @@
                     >
                         {{ __('Log Out') }}
                     </x-responsive-nav-link>
-
                 </form>
 
             </div>
