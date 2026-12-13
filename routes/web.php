@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AllergenenController;
 use App\Http\Controllers\LeverancierController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProductController;
@@ -76,6 +77,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/producten/{id}/allergenen-info',
         [ProductController::class, 'allergenenInfo'])
         ->name('producten.allergenenInfo');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Opdracht 4 - Overzicht Allergenen
+    |--------------------------------------------------------------------------
+    */
+
+    // Overzicht van producten met allergenen
+    // Filteren op allergeen en maximaal 4 producten per pagina
+    Route::get('/allergenen',
+        [AllergenenController::class, 'index'])
+        ->name('allergenen.index');
+
+    // Leveranciergegevens van een product bekijken
+    // Scenario 02 en 03
+    Route::get('/allergenen/{productId}/leverancier',
+        [AllergenenController::class, 'showLeverancier'])
+        ->name('allergenen.leverancier');
 
     /*
     |--------------------------------------------------------------------------
