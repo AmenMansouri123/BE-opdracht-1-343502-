@@ -1,3 +1,4 @@
+
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
 
     <!-- Primary Navigation Menu -->
@@ -9,12 +10,14 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                        <x-application-logo
+                            class="block h-9 w-auto fill-current text-gray-800"
+                        />
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                <div class="hidden space-x-6 sm:-my-px sm:ms-10 sm:flex">
 
                     <x-nav-link
                         :href="route('dashboard')"
@@ -30,14 +33,23 @@
                         Overzicht Magazijn
                     </x-nav-link>
 
-                    <x-nav-link :href="url('/leveranciers')" :active="request()->is('leveranciers*')">
-    {{ __('Overzicht Leveranciers') }}
-</x-nav-link>
+                    <x-nav-link
+                        :href="route('leveranciers.index')"
+                        :active="request()->routeIs('leveranciers.*')"
+                    >
+                        Overzicht Leveranciers
+                    </x-nav-link>
+
+                    <x-nav-link
+                        :href="route('geleverde-producten.index')"
+                        :active="request()->routeIs('geleverde-producten.*')"
+                    >
+                        Overzicht geleverde producten
+                    </x-nav-link>
 
                 </div>
 
             </div>
-
 
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
@@ -76,17 +88,14 @@
 
                     </x-slot>
 
-
                     <x-slot name="content">
 
                         <x-dropdown-link :href="route('profile.edit')">
                             {{ __('Profile') }}
                         </x-dropdown-link>
 
-
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
-
                             @csrf
 
                             <x-dropdown-link
@@ -96,7 +105,6 @@
                             >
                                 {{ __('Log Out') }}
                             </x-dropdown-link>
-
                         </form>
 
                     </x-slot>
@@ -105,13 +113,12 @@
 
             </div>
 
-
             <!-- Hamburger -->
             <div class="-me-2 flex items-center sm:hidden">
 
                 <button
                     @click="open = ! open"
-                    class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out"
+                    class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-700 transition duration-150 ease-in-out"
                 >
 
                     <svg
@@ -148,7 +155,6 @@
         </div>
     </div>
 
-
     <!-- Responsive Navigation Menu -->
     <div
         :class="{'block': open, 'hidden': ! open}"
@@ -171,8 +177,21 @@
                 Overzicht Magazijn
             </x-responsive-nav-link>
 
-        </div>
+            <x-responsive-nav-link
+                :href="route('leveranciers.index')"
+                :active="request()->routeIs('leveranciers.*')"
+            >
+                Overzicht Leveranciers
+            </x-responsive-nav-link>
 
+            <x-responsive-nav-link
+                :href="route('geleverde-producten.index')"
+                :active="request()->routeIs('geleverde-producten.*')"
+            >
+                Overzicht geleverde producten
+            </x-responsive-nav-link>
+
+        </div>
 
         <!-- Responsive Settings Options -->
         <div class="pt-4 pb-1 border-t border-gray-200">
@@ -189,17 +208,14 @@
 
             </div>
 
-
             <div class="mt-3 space-y-1">
 
                 <x-responsive-nav-link :href="route('profile.edit')">
                     {{ __('Profile') }}
                 </x-responsive-nav-link>
 
-
                 <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}">
-
                     @csrf
 
                     <x-responsive-nav-link
@@ -209,7 +225,6 @@
                     >
                         {{ __('Log Out') }}
                     </x-responsive-nav-link>
-
                 </form>
 
             </div>

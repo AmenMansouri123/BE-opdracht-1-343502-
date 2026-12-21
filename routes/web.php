@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AllergenenController;
+use App\Http\Controllers\GeleverdeProductenController;
 use App\Http\Controllers\LeverancierController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProductController;
@@ -55,7 +56,8 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/producten', [ProductController::class, 'index'])
+    Route::get('/producten',
+        [ProductController::class, 'index'])
         ->name('producten.index');
 
     /*
@@ -84,17 +86,29 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    // Overzicht van producten met allergenen
-    // Filteren op allergeen en maximaal 4 producten per pagina
     Route::get('/allergenen',
         [AllergenenController::class, 'index'])
         ->name('allergenen.index');
 
-    // Leveranciergegevens van een product bekijken
-    // Scenario 02 en 03
     Route::get('/allergenen/{productId}/leverancier',
         [AllergenenController::class, 'showLeverancier'])
         ->name('allergenen.leverancier');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Opdracht 5 - Overzicht geleverde producten
+    |--------------------------------------------------------------------------
+    */
+
+    // Scenario 01 en 03: Overzicht en filteren op periode
+    Route::get('/geleverde-producten',
+        [GeleverdeProductenController::class, 'index'])
+        ->name('geleverde-producten.index');
+
+    // Scenario 02: Specificatie geleverde producten
+    Route::get('/geleverde-producten/{leverancierId}/{productId}/specificatie',
+        [GeleverdeProductenController::class, 'specificatie'])
+        ->name('geleverde-producten.specificatie');
 
     /*
     |--------------------------------------------------------------------------
